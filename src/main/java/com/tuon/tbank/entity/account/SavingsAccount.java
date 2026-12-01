@@ -8,7 +8,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Represents a savings account in the banking system.
@@ -30,12 +33,6 @@ public class SavingsAccount extends Account {
     private Client owner;
 
     /**
-     * The interest rate for the savings account.
-     * <p>This is the annual percentage rate (APR) at which the account earns interest.</p>
-     */
-    private BigDecimal interestRate;
-
-    /**
      * Default constructor for JPA.
      * Initializes a new instance of the SavingsAccount class.
      */
@@ -52,11 +49,27 @@ public class SavingsAccount extends Account {
      * @param openingDate   the date when the account was opened
      * @param status        the current status of the account (e.g., ACTIVE, CLOSED)
      * @param owner         the client who owns this savings account
-     * @param interestRate  the interest rate for this savings account
      */
-    public SavingsAccount(Long id, String accountNumber, BigDecimal balance, LocalDate openingDate, AccountStatus status, Client owner, BigDecimal interestRate) {
+    public SavingsAccount(Long id, String accountNumber, BigDecimal balance, LocalDate openingDate, AccountStatus status, Client owner) {
         super(id, accountNumber, balance, openingDate, status);
         this.owner = owner;
-        this.interestRate = interestRate;
+    }
+
+    /**
+     * Applies the monthly yield to the savings account based on the provided monthly rate.
+     *
+     * @param monthlyRate the monthly interest rate to apply
+     * @return the amount of yield applied to the account
+     * @throws IllegalArgumentException if the monthly rate is null or less than or equal to zero
+     */
+    public BigDecimal applyYield(BigDecimal monthlyRate) {
+        if (monthlyRate == null || monthlyRate.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Monthly rate must be greater than zero.");
+        }
+        BigDecimal amount = getBalance().multiply(monthlyRate).setScale(2, RoundingMode.HALF_EVEN);
+        if (amount.compareTo(BigDecimal.ZERO) > 0) {
+            credit(amount);
+        }
+        return amount;
     }
 }
