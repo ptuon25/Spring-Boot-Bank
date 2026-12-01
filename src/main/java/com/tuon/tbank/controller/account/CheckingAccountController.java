@@ -156,7 +156,7 @@ public class CheckingAccountController {
                 checkingAccount.getId(),
                 checkingAccount.getAccountNumber(),
                 checkingAccount.getOpeningDate(),
-                checkingAccount.getOwner()
+                checkingAccount.getOwner().getId()
         )));
     }
 
