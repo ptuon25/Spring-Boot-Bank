@@ -23,6 +23,8 @@ import java.util.Optional;
 @Service
 public class InterestRateService {
 
+    private static final BigDecimal MINIMUM_MONTHLY_RATE = new BigDecimal("0.0025");
+
     private final InterestRateConfigurationRepository interestRateConfigurationRepository;
 
     public InterestRateService(InterestRateConfigurationRepository interestRateConfigurationRepository) {
@@ -134,8 +136,8 @@ public class InterestRateService {
      * @throws BusinessException if the interest rate is null or negative
      */
     private void validateInterestRate(BigDecimal interestRate) {
-        if (interestRate == null || interestRate.compareTo(BigDecimal.ZERO) < 0.025) {
-            throw new BusinessException("Interest rate must be a positive value greater than or equal to 0.025: " + interestRate);
+        if (interestRate == null || interestRate.compareTo(MINIMUM_MONTHLY_RATE) < 0) {
+            throw new BusinessException("Monthly interest rate must be at least 0.0025 (0.25%): " + interestRate);
         }
     }
 

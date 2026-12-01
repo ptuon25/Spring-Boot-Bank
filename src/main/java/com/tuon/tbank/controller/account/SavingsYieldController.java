@@ -49,7 +49,7 @@ public class SavingsYieldController {
      * @return a ResponseEntity containing the count of savings yields for the specified reference month
      */
     @GetMapping("/count/yearMonth")
-    @PreAuthorize("@accountAuthorization.canAccessSavingsAccount(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
     public ResponseEntity<Long> countYieldsByReferenceMonth (@RequestParam YearMonth yearMonth) {
         long count = savingsYieldService.countYieldsByReferenceMonth(yearMonth);
         return ResponseEntity.ok(count);

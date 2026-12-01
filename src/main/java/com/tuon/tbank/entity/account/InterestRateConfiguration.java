@@ -34,7 +34,7 @@ public class InterestRateConfiguration {
      * The interest rate value for this configuration.
      * This is the monthly percentage rate (MPR) that can be applied to accounts.
      */
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 11, scale = 8)
     private BigDecimal interestRate;
 
     /**

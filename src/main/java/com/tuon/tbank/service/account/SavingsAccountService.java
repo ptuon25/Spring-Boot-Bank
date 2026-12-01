@@ -125,7 +125,7 @@ public class SavingsAccountService {
         if (id == null || id <= 0) {
             throw new BusinessException("Savings Account ID cannot be null or zero");
         }
-        Optional<SavingsAccount> savingsAccount = savingsAccountRepository.findById(id);
+        Optional<SavingsAccount> savingsAccount = savingsAccountRepository.findByIdAndDeletedTrue(id);
         return savingsAccount.orElseThrow(() -> new ResourceNotFoundException("Deleted Savings Account not found with id: " + id));
     }
 

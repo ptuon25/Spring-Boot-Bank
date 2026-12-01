@@ -146,7 +146,7 @@ public class SavingsAccountController {
                 savingsAccount.getId(),
                 savingsAccount.getAccountNumber(),
                 savingsAccount.getOpeningDate(),
-                savingsAccount.getOwner()
+                savingsAccount.getOwner().getId()
         ));
     }
 
