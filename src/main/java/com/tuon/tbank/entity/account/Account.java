@@ -179,6 +179,9 @@ public abstract class Account implements TransferEndpoint {
     @OneToMany(mappedBy = "account")
     private Set<AuditRecord> auditRecords = new HashSet<>();
 
+    @Version @Setter(AccessLevel.NONE)
+    private Long version;
+
     /**
      * Indicates whether the account is deleted.
      */

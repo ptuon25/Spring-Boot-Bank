@@ -149,7 +149,7 @@ public class TestConfig implements CommandLineRunner {
                 LocalDate.of(2024, 2, 1), AccountStatus.ACTIVE, new HashSet<>(Arrays.asList(client1, client2)));
 
         SavingsAccount sAccount = new SavingsAccount(null, "000005", BigDecimal.valueOf(1500.00),
-                LocalDate.of(2025, 2, 1), AccountStatus.ACTIVE, client2, BigDecimal.valueOf(0.03));
+                LocalDate.of(2025, 2, 1), AccountStatus.ACTIVE, client2);
 
         businessAccountRepository.saveAll(Arrays.asList(bAccount1, bAccount2));
         checkingAccountRepository.save(cAccount);

@@ -64,7 +64,6 @@ public class InterestRateService {
      * @throws BusinessException if the effective date is null or in the future
      * @throws ResourceNotFoundException if no configuration is found for the specified effective date
      */
-    @PreAuthorize("@accountAuthorization.canAdministerAccount(authentication)")
     public InterestRateConfiguration getInterestRateConfigurationByEffectiveDate(LocalDate effectiveDate) {
         if (effectiveDate == null) {
             throw new BusinessException("Effective date cannot be null");

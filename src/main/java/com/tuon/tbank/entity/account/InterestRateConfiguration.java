@@ -32,7 +32,7 @@ public class InterestRateConfiguration {
 
     /**
      * The interest rate value for this configuration.
-     * This is the annual percentage rate (APR) that can be applied to accounts.
+     * This is the monthly percentage rate (MPR) that can be applied to accounts.
      */
     @Column(nullable = false)
     private BigDecimal interestRate;
