@@ -383,7 +383,7 @@ public class CheckingAccountService {
                 .orElseThrow(() -> new ResourceNotFoundException("Checking account not found"));
         Client newOwner = getActiveOwnerById(newOwnerId);
         if (checkingAccount.getOwner() != null
-        && checkingAccount.getOwner().getId() !=null
+        && checkingAccount.getOwner().getId() != null
         && checkingAccount.getOwner().getId().equals(newOwner.getId())) {
             throw new BusinessException("New owner is already the owner of the account.");
         }
