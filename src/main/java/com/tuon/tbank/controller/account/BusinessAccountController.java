@@ -151,7 +151,7 @@ public class BusinessAccountController {
                 businessAccount.getId(),
                 businessAccount.getAccountNumber(),
                 businessAccount.getOpeningDate(),
-                businessAccount.getOwner()
+                businessAccount.getOwner().getId()
         ));
     }
 
@@ -163,7 +163,7 @@ public class BusinessAccountController {
      * @return a ResponseEntity containing the AccountProfileResponse of the blocked account
      */
     @PatchMapping("/{accountId}/block")
-    @PreAuthorize("@accountAuthorization.canManageBusinessAccountByNumber(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canManageBusinessAccount(#accountId, authentication)")
     public ResponseEntity<AccountProfileResponse> blockBusinessAccount(@PathVariable Long accountId,
                                                                        @Valid @RequestBody AccountStatusUpdateRequest request) {
         return ResponseEntity.ok(mapToAccountProfileResponse(businessAccountService.blockBusinessAccount(accountId, request.accountNumber())));
@@ -177,7 +177,7 @@ public class BusinessAccountController {
      * @return a ResponseEntity containing the AccountProfileResponse of the suspended account
      */
     @PatchMapping("/{accountId}/suspend")
-    @PreAuthorize("@accountAuthorization.canManageBusinessAccountByNumber(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canManageBusinessAccount(#accountId, authentication)")
     public ResponseEntity<AccountProfileResponse> suspendBusinessAccount(@PathVariable Long accountId,
                                                                          @Valid @RequestBody AccountStatusUpdateRequest request) {
         return ResponseEntity.ok(mapToAccountProfileResponse(businessAccountService.suspendBusinessAccount(accountId, request.accountNumber())));
@@ -191,7 +191,7 @@ public class BusinessAccountController {
      * @return a ResponseEntity containing the AccountProfileResponse of the reactivated account
      */
     @PatchMapping("/{accountId}/reactivate")
-    @PreAuthorize("@accountAuthorization.canManageBusinessAccountByNumber(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canManageBusinessAccount(#accountId, authentication)")
     public ResponseEntity<AccountProfileResponse> reactivateBusinessAccount(@PathVariable Long accountId,
                                                                            @Valid @RequestBody AccountStatusUpdateRequest request) {
         return ResponseEntity.ok(mapToAccountProfileResponse(businessAccountService.reactivateBusinessAccount(accountId, request.accountNumber())));
