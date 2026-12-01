@@ -273,7 +273,7 @@ public class CompanyService {
      * @return the updated {@link Company}
      * @throws BusinessException if any validation fails
      */
-    @PreAuthorize("@employeeAuthorization.canAdmnister(authentication)")
+    @PreAuthorize("@employeeAuthorization.canAdministerCompany(authentication)")
     public Company replaceCompany(Long id, Company company) {
         if (company == null) {
             throw new BusinessException("Company cannot be null");
