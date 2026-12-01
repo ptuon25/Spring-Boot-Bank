@@ -137,18 +137,18 @@ public class TestConfig implements CommandLineRunner {
 
         companyRepository.saveAll(Arrays.asList(company1, company2));
 
-        BusinessAccount bAccount1 = new BusinessAccount(null, "000001", BigDecimal.valueOf(10000.00),
+        BusinessAccount bAccount1 = new BusinessAccount(null, "BA-90000001", BigDecimal.valueOf(10000.00),
                 LocalDate.of(2023, 1, 15), AccountStatus.ACTIVE, company1);
-        BusinessAccount bAccount2 = new BusinessAccount(null, "000002", BigDecimal.valueOf(20000.00),
+        BusinessAccount bAccount2 = new BusinessAccount(null, "BA-90000002", BigDecimal.valueOf(20000.00),
                 LocalDate.of(2024, 12, 1), AccountStatus.ACTIVE, company2);
 
-        CheckingAccount cAccount = new CheckingAccount(null, "000003", BigDecimal.valueOf(5000.00),
+        CheckingAccount cAccount = new CheckingAccount(null, "CA-90000003", BigDecimal.valueOf(5000.00),
                 LocalDate.of(2022, 5, 10), AccountStatus.ACTIVE, client1);
 
-        JointAccount jAccount = new JointAccount(null, "000004", BigDecimal.valueOf(2500.00),
+        JointAccount jAccount = new JointAccount(null, "JA-90000004", BigDecimal.valueOf(2500.00),
                 LocalDate.of(2024, 2, 1), AccountStatus.ACTIVE, new HashSet<>(Arrays.asList(client1, client2)));
 
-        SavingsAccount sAccount = new SavingsAccount(null, "000005", BigDecimal.valueOf(1500.00),
+        SavingsAccount sAccount = new SavingsAccount(null, "SA-90000005", BigDecimal.valueOf(1500.00),
                 LocalDate.of(2025, 2, 1), AccountStatus.ACTIVE, client2);
 
         businessAccountRepository.saveAll(Arrays.asList(bAccount1, bAccount2));
