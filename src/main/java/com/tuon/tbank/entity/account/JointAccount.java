@@ -10,6 +10,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -31,7 +32,7 @@ public class JointAccount extends Account {
     @ManyToMany
     @JoinTable(name = "joint_account_owner", joinColumns = @JoinColumn(name = "account_id"),
             inverseJoinColumns = @JoinColumn(name = "client_id"))
-    private Set<Client> owners;
+    private Set<Client> owners = new HashSet<>();
 
     /**
      * Default constructor for the JointAccount class.
@@ -53,6 +54,14 @@ public class JointAccount extends Account {
      */
     public JointAccount(Long id, String accountNumber, BigDecimal balance, LocalDate openingDate, AccountStatus status, Set<Client> owners) {
         super(id, accountNumber, balance, openingDate, status);
-        this.owners = owners;
+        this.owners = new HashSet<>(owners);
+    }
+
+    public void replaceOwners(Set<Client> newOwners) {
+        if (newOwners == null || newOwners.size() != 2) {
+            throw new IllegalArgumentException("A joint account must have exactly two owners");
+        }
+        owners.clear();
+        owners.addAll(newOwners);
     }
 }

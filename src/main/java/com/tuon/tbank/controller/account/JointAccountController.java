@@ -178,7 +178,7 @@ public class JointAccountController {
      * @return a ResponseEntity containing a JointAccountCreateResponse DTO representing the created joint account
      */
     @PostMapping
-    @PreAuthorize("@accountAuthorization.canOpenJointAccountFor(#request.ownerIds, authentication)")
+    @PreAuthorize("@accountAuthorization.canOpenJointAccountFor({#request.owner1Id(), #request.owner2Id()}, authentication)")
     public ResponseEntity<JointAccountCreateResponse> insertJointAccount (@Valid @RequestBody JointAccountCreateRequest request) {
         JointAccount jointAccount = jointAccountService.registerJointAccount(request.owner1Id(), request.owner2Id());
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
@@ -187,8 +187,8 @@ public class JointAccountController {
                 jointAccount.getId(),
                 jointAccount.getAccountNumber(),
                 jointAccount.getOpeningDate(),
-                jointAccount.getOwners().stream().findFirst().orElseThrow(() -> new IllegalStateException("Owner 1 not found")),
-                jointAccount.getOwners().stream().skip(1).findFirst().orElseThrow(() -> new IllegalStateException("Owner 2 not found"))
+                request.owner1Id(),
+                request.owner2Id()
         ));
     }
 

@@ -25,7 +25,7 @@ public interface JointAccountRepository extends JpaRepository<JointAccount, Long
      * @param ownerIds a collection of owner IDs to search for
      * @return a list of joint accounts with the specified owner IDs
      */
-    List<JointAccount> findByOwnersIdInAndDeletedFalse(Collection<Long> ownerIds);
+    List<JointAccount> findDistinctByOwnersIdInAndDeletedFalse(Collection<Long> ownerIds);
 
     /**
      * Retrieves a joint account by its ID and a specific owner ID, ensuring the account is not marked as deleted.

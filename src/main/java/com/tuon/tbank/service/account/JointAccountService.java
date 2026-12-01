@@ -14,6 +14,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -79,7 +80,7 @@ public class JointAccountService {
      */
     @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
     public List<JointAccount> getJointAccountsByOwnersId(Collection<Long> ownerIds) {
-        return jointAccountRepository.findByOwnersIdInAndDeletedFalse(ownerIds);
+        return jointAccountRepository.findDistinctByOwnersIdInAndDeletedFalse(ownerIds);
     }
 
     /**
@@ -159,7 +160,7 @@ public class JointAccountService {
         if (accountNumber == null || accountNumber.isEmpty()) {
             throw new BusinessException("Account number cannot be null or empty");
         }
-        Optional<JointAccount> jointAccount = jointAccountRepository.findByAccountNumberAndDeletedFalse(accountNumber);
+        Optional<JointAccount> jointAccount = jointAccountRepository.findByAccountNumberAndDeletedTrue(accountNumber);
         return jointAccount.orElseThrow(() -> new ResourceNotFoundException("Deleted Joint Account not found with account number: " + accountNumber));
     }
 
@@ -171,15 +172,15 @@ public class JointAccountService {
      * @return the created joint account
      * @throws BusinessException if the number of owners is not exactly two
      */
-    @PreAuthorize("@accountAuthorization.canOpenJointAccountFor(#ownersIds, authentication)")
+    @PreAuthorize("@accountAuthorization.canOpenJointAccountFor({#owner1Id, #owner2Id}, authentication)")
     public JointAccount registerJointAccount(Long owner1Id, Long owner2Id) {
         if (owner1Id == null || owner2Id == null) {
             throw new BusinessException("Owner IDs cannot be null");
         }
-        Set<Long> ownersIds = Set.of(owner1Id, owner2Id);
-        if (ownersIds == null || ownersIds.size() != 2) {
-            throw new BusinessException("Joint account must have exactly two owners");
+        if (owner1Id.equals(owner2Id)) {
+            throw new BusinessException("Joint account must have two distinct owners");
         }
+        Set<Long> ownersIds = Set.of(owner1Id, owner2Id);
         Set<Client> owners = new HashSet<>();
         for (Long ownerId : ownersIds) {
             owners.add(getActiveOwnersById(ownerId));
@@ -197,7 +198,7 @@ public class JointAccountService {
      * @throws BusinessException if the joint account is invalid or if the account number is null or empty
      * @throws DatabaseException if there is a database constraint violation during creation
      */
-    @PreAuthorize("@accountAuthorization.canOpenJointAccountFor(#ownersIds, authentication)")
+    @PreAuthorize("@accountAuthorization.canOpenJointAccountFor(#jointAccount.owners.![id], authentication)")
     public JointAccount createJointAccount(@P("jointAccount") JointAccount jointAccount) {
         validateForCreate(jointAccount);
         jointAccount.setAccountNumber(generateUniqueJointAccountNumber());
@@ -338,25 +339,34 @@ public class JointAccountService {
      * @throws ResourceNotFoundException if the joint account is not found
      * @throws DatabaseException         if there is a database constraint violation during the update
      */
+    @Transactional
     @PreAuthorize("@accountAuthorization.canAdministerAccount(authentication)")
     public JointAccount updateJointAccountOwners(Long accountId, Collection<Long> newOwnersIds) {
         if (accountId == null || accountId <= 0) {
             throw new BusinessException("Account ID cannot be null or zero");
         }
-        if (newOwnersIds == null || newOwnersIds.size() != 2) {
+        if (newOwnersIds == null) {
             throw new BusinessException("Joint account must have exactly two owners");
+        }
+        Set<Long> distinctOwnerIds = new HashSet<>(newOwnersIds);
+        if (distinctOwnerIds.size() != 2) {
+            throw new BusinessException("Joint account must have exactly two distinct owners");
         }
         JointAccount jointAccount = jointAccountRepository.findByIdAndDeletedFalse(accountId)
                 .orElseThrow(() -> new ResourceNotFoundException("Joint account not found"));
         Set<Client> newOwners = new HashSet<>();
-        for (Long ownerId : newOwnersIds) {
+        for (Long ownerId : distinctOwnerIds) {
             newOwners.add(getActiveOwnersById(ownerId));
+        }
+        if (newOwners.size() != 2) {
+            throw new BusinessException("Joint account must have exactly two distinct owners");
         }
         if (jointAccount.getOwners() != null
                 && jointAccount.getOwners().size() == 2
                 && jointAccount.getOwners().containsAll(newOwners)) {
             throw new BusinessException("The new owners are the same as the current owners");
         }
+        jointAccount.replaceOwners(newOwners);
         try {
             return jointAccountRepository.saveAndFlush(jointAccount);
         } catch (DataIntegrityViolationException e) {
