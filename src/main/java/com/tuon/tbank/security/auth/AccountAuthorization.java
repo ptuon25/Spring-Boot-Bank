@@ -153,6 +153,29 @@ public class AccountAuthorization {
                 && jointAccountRepository.existsByAccountIdAndOwnerId(accountId, clientId);
     }
 
+    /**
+     * Determines whether the authenticated principal can access the balance of an
+     * account (checking, savings or joint).
+     *
+     * @param accountId      the ID of the account
+     * @param authentication the current authentication
+     * @return {@code true} for any employee, or for a client that owns the account
+     * and whose owner is not logically deleted; {@code false} otherwise
+     */
+    public boolean canAccessAccountBalance(Long accountId, Authentication authentication) {
+        if (accountId == null || !isAuthenticated(authentication)) {
+            return false;
+        }
+        if (isEmployee(authentication)) {
+            return false;
+        }
+        Long clientId = getClientId(authentication);
+        return clientId != null
+                && (checkingAccountRepository.existsByIdAndOwnerIdAndOwnerDeletedFalse(accountId, clientId)
+                || savingsAccountRepository.existsByIdAndOwnerIdAndOwnerDeletedFalse(accountId, clientId)
+                || jointAccountRepository.existsByAccountIdAndOwnerId(accountId, clientId));
+    }
+
     // BUSINESS ACCOUNT ACCESS
 
     /**
@@ -277,6 +300,25 @@ public class AccountAuthorization {
 
         Long authenticatedClientId = getClientId(authentication);
         return authenticatedClientId != null && authenticatedClientId.equals(clientId);
+    }
+
+    /**
+     * Determines whether the authenticated principal may access the balance of a
+     * business account.
+     *
+     * @param accountId      the ID of the business account
+     * @param authentication the current authentication
+     * @return {@code true} for any employee, or for a client that is the company's
+     * principal partner or an active member with the ADMIN, OPERATOR or VIEWER role;
+     * {@code false} otherwise
+     */
+    public boolean canAccessBusinessAccountBalance(Long accountId, Authentication authentication) {
+        return canAccessBusinessAccount(
+                accountId,
+                authentication,
+                false,
+                List.of(CompanyMemberRole.ADMIN, CompanyMemberRole.OPERATOR, CompanyMemberRole.VIEWER)
+        );
     }
 
     // ACCOUNT OPENING

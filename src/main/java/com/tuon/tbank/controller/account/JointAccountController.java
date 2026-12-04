@@ -48,7 +48,7 @@ public class JointAccountController {
      * @return a ResponseEntity containing an AccountProfileResponse DTO representing the joint account
      */
     @GetMapping("/{accountId}")
-    @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessJointAccount(#accountId, authentication)")
     public ResponseEntity<AccountProfileResponse> getJointAccountById(@PathVariable Long accountId) {
         JointAccount account = jointAccountService.getJointAccountById(accountId);
         return ResponseEntity.ok(mapToAccountProfileResponse(account));
@@ -127,7 +127,7 @@ public class JointAccountController {
      * @return a ResponseEntity containing an AccountBalanceResponse DTO representing the joint account balance
      */
     @GetMapping("/{accountId}/balance")
-    @PreAuthorize("@accountAuthorization.canAccessJointAccount(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessAccountBalance(#accountId, authentication)")
     public ResponseEntity<AccountBalanceResponse> getJointAccountBalance(@PathVariable Long accountId) {
         AccountBalanceResponse balance = jointAccountService.getJointAccountBalance(accountId);
         return ResponseEntity.ok(balance);

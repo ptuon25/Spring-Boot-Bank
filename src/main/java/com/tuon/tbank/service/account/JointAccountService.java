@@ -53,7 +53,7 @@ public class JointAccountService {
      * @return the found joint account
      * @throws ResourceNotFoundException if the joint account is not found
      */
-    @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessJointAccount(#id, authentication)")
     public JointAccount getJointAccountById(Long id) {
         Optional<JointAccount> jointAccount = jointAccountRepository.findByIdAndDeletedFalse(id);
         return jointAccount.orElseThrow(() -> new ResourceNotFoundException("Joint Account not found with id: " + id));
@@ -118,7 +118,7 @@ public class JointAccountService {
      * @return an {@link AccountBalanceResponse} containing the account's balance information
      * @throws ResourceNotFoundException if the joint account is not found
      */
-    @PreAuthorize("@accountAuthorization.canAccessJointAccount(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessAccountBalance(#accountId, authentication)")
     public AccountBalanceResponse getJointAccountBalance(Long accountId) {
         if (accountId == null || accountId <= 0) {
             throw new BusinessException("Account ID cannot be null or zero");

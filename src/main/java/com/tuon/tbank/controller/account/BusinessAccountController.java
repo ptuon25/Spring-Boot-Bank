@@ -128,7 +128,7 @@ public class BusinessAccountController {
      * @return a ResponseEntity containing the AccountBalanceResponse or not found if the account does not exist
      */
     @GetMapping("/{accountId}/balance")
-    @PreAuthorize("@accountAuthorization.canReadBusinessAccount(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessBusinessAccountBalance(#accountId, authentication)")
     public ResponseEntity<AccountBalanceResponse> getBusinessAccountBalance(@PathVariable Long accountId) {
         AccountBalanceResponse balance = businessAccountService.getBusinessAccountBalance(accountId);
         return ResponseEntity.ok(balance);

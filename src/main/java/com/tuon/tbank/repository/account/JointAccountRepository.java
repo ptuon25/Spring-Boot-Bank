@@ -1,7 +1,6 @@
 package com.tuon.tbank.repository.account;
 
 import com.tuon.tbank.entity.account.JointAccount;
-import com.tuon.tbank.enums.person.ClientStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

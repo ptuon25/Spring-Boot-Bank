@@ -177,7 +177,7 @@ public class CheckingAccountService {
      * @throws BusinessException         if the account ID is null or invalid
      * @throws ResourceNotFoundException if no checking account is found for the given ID
      */
-    @PreAuthorize("@accountAuthorization.canAccessCheckingAccount(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessAccountBalance(#accountId, authentication)")
     public AccountBalanceResponse getCheckingAccountBalance(Long accountId) {
         if (accountId == null || accountId <= 0) {
             throw new BusinessException("Account ID cannot be null or zero");

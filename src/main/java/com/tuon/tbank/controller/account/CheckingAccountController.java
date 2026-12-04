@@ -130,7 +130,7 @@ public class CheckingAccountController {
      * or a not found response if no account is found
      */
     @GetMapping("/{accountId}/balance")
-    @PreAuthorize("@accountAuthorization.canAccessCheckingAccount(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessAccountBalance(#accountId, authentication)")
     public ResponseEntity<AccountBalanceResponse> getCheckingAccountBalance(@PathVariable Long accountId) {
         AccountBalanceResponse balance = checkingAccountService.getCheckingAccountBalance(accountId);
         return ResponseEntity.ok(balance);

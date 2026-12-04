@@ -169,7 +169,7 @@ public class BusinessAccountService {
      * @throws BusinessException         if the account ID is null or invalid
      * @throws ResourceNotFoundException if no business account is found with the given ID
      */
-    @PreAuthorize("@accountAuthorization.canReadBusinessAccount(#accountId, authentication)")
+    @PreAuthorize("@accountAuthorization.canAccessBusinessAccountBalance(#accountId, authentication)")
     public AccountBalanceResponse getBusinessAccountBalance(Long accountId) {
         if (accountId == null || accountId <= 0) {
             throw new BusinessException("Account ID cannot be null or zero");

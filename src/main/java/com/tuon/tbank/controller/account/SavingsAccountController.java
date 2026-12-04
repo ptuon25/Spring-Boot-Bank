@@ -1,9 +1,6 @@
 package com.tuon.tbank.controller.account;
 
-import com.tuon.tbank.dto.account.AccountProfileResponse;
-import com.tuon.tbank.dto.account.AccountStatusUpdateRequest;
-import com.tuon.tbank.dto.account.SavingsAccountCreateRequest;
-import com.tuon.tbank.dto.account.SavingsAccountCreateResponse;
+import com.tuon.tbank.dto.account.*;
 import com.tuon.tbank.entity.account.SavingsAccount;
 import com.tuon.tbank.service.account.SavingsAccountService;
 import jakarta.validation.Valid;
@@ -82,6 +79,21 @@ public class SavingsAccountController {
     public ResponseEntity<AccountProfileResponse> getSavingsAccountByAccountNumber(@RequestParam String accountNumber) {
         SavingsAccount account = savingsAccountService.getSavingsAccountByAccountNumber(accountNumber);
         return ResponseEntity.ok(mapToAccountProfileResponse(account));
+    }
+
+    /**
+     * Retrieves the balance of a savings account by its ID.
+     *
+     * <p>This endpoint returns the current balance of a specific savings account identified by its ID. It requires the user to have the appropriate authorization to access the account's balance.</p>
+     *
+     * @param accountId the ID of the savings account whose balance is to be retrieved
+     * @return a ResponseEntity containing an AccountBalanceResponse DTO representing the savings account's balance, or a not found response if the account does not exist
+     */
+    @GetMapping("/{accountId}/balance")
+    @PreAuthorize("@accountAuthorization.canAccessAccountBalance(#accountId, authentication)")
+    public ResponseEntity<AccountBalanceResponse> getSavingsAccountBalance(@PathVariable Long accountId) {
+        AccountBalanceResponse balance = savingsAccountService.getSavingsAccountBalance(accountId);
+        return ResponseEntity.ok(balance);
     }
 
     /**

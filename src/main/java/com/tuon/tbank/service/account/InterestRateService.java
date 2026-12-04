@@ -11,8 +11,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,11 +26,14 @@ import java.util.Optional;
 public class InterestRateService {
 
     private static final BigDecimal MINIMUM_MONTHLY_RATE = new BigDecimal("0.0025");
+    private static final ZoneId BANK_ZONE = ZoneId.of("America/Sao_Paulo");
 
     private final InterestRateConfigurationRepository interestRateConfigurationRepository;
+    private final Clock clock;
 
-    public InterestRateService(InterestRateConfigurationRepository interestRateConfigurationRepository) {
+    public InterestRateService(InterestRateConfigurationRepository interestRateConfigurationRepository, Clock clock) {
         this.interestRateConfigurationRepository = interestRateConfigurationRepository;
+        this.clock = clock;
     }
 
     /**
@@ -70,7 +75,7 @@ public class InterestRateService {
         if (effectiveDate == null) {
             throw new BusinessException("Effective date cannot be null");
         }
-        if (effectiveDate.isAfter(LocalDate.now())) {
+        if (effectiveDate.isAfter(LocalDate.now(clock.withZone(BANK_ZONE)))) {
             throw new BusinessException("Effective date cannot be in the future: " + effectiveDate);
         }
         Optional<InterestRateConfiguration> interestRateConfiguration = interestRateConfigurationRepository.findFirstByEffectiveDateLessThanEqualOrderByEffectiveDateDesc(effectiveDate);
@@ -108,9 +113,9 @@ public class InterestRateService {
     @PreAuthorize("@accountAuthorization.canAdministerAccount(authentication)")
     public InterestRateConfiguration registerInterestRateConfiguration(BigDecimal interestRate) {
         validateInterestRate(interestRate);
-        LocalDate effectiveDate = calculateNextMonthEffectiveDate(LocalDate.now());
+        LocalDate effectiveDate = calculateNextMonthEffectiveDate(LocalDate.now(clock.withZone(BANK_ZONE)));
         ensureEffectiveDateIsAvailable(effectiveDate);
-        LocalDateTime createdAt = LocalDateTime.now();
+        LocalDateTime createdAt = LocalDateTime.now(clock.withZone(BANK_ZONE));
         InterestRateConfiguration configuration = buildConfiguration(interestRate, effectiveDate, createdAt);
         try {
             return interestRateConfigurationRepository.saveAndFlush(configuration);

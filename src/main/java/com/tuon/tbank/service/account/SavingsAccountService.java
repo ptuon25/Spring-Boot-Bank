@@ -1,5 +1,6 @@
 package com.tuon.tbank.service.account;
 
+import com.tuon.tbank.dto.account.AccountBalanceResponse;
 import com.tuon.tbank.entity.account.SavingsAccount;
 import com.tuon.tbank.entity.person.Client;
 import com.tuon.tbank.enums.account.AccountStatus;
@@ -56,18 +57,18 @@ public class SavingsAccountService {
     /**
      * Retrieves a savings account by its ID, ensuring it is not marked as deleted.
      *
-     * @param id the ID of the savings account
+     * @param accountId the ID of the savings account
      * @return the found savings account
      * @throws BusinessException         if the ID is null or invalid
      * @throws ResourceNotFoundException if no non-deleted savings account is found with the given ID
      */
-    @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
-    public SavingsAccount getSavingsAccountById(Long id) {
-        if (id == null || id <= 0) {
+    @PreAuthorize("@accountAuthorization.canAccessSavingsAccount(#accountId, authentication)")
+    public SavingsAccount getSavingsAccountById(Long accountId) {
+        if (accountId == null || accountId <= 0) {
             throw new BusinessException("Savings Account ID cannot be null or zero");
         }
-        Optional<SavingsAccount> savingsAccount = savingsAccountRepository.findByIdAndDeletedFalse(id);
-        return savingsAccount.orElseThrow(() -> new ResourceNotFoundException("Savings Account not found with id: " + id));
+        Optional<SavingsAccount> savingsAccount = savingsAccountRepository.findByIdAndDeletedFalse(accountId);
+        return savingsAccount.orElseThrow(() -> new ResourceNotFoundException("Savings Account not found with id: " + accountId));
     }
 
     /**
@@ -100,6 +101,27 @@ public class SavingsAccountService {
         }
         Optional<SavingsAccount> savingsAccount = savingsAccountRepository.findByAccountNumberAndDeletedFalse(accountNumber);
         return savingsAccount.orElseThrow(() -> new ResourceNotFoundException("Savings Account not found with account number: " + accountNumber));
+    }
+
+    /**
+     * Retrieves the balance of a savings account by its ID.
+     *
+     * @param accountId the ID of the savings account
+     * @return an {@link AccountBalanceResponse} containing the account's balance information
+     * @throws BusinessException         if the account ID is null or invalid
+     * @throws ResourceNotFoundException if no non-deleted savings account is found with the given ID
+     */
+    @PreAuthorize("@accountAuthorization.canAccessAccountBalance(#accountId, authentication)")
+    public AccountBalanceResponse getSavingsAccountBalance (Long accountId) {
+        if (accountId == null || accountId <= 0) {
+            throw new BusinessException("Account ID cannot be null or zero");
+        }
+        SavingsAccount savingsAccount = savingsAccountRepository.findByIdAndDeletedFalse(accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Savings Account not found with id: " + accountId));
+        return new AccountBalanceResponse(
+                savingsAccount.getId(),
+                savingsAccount.getAccountNumber(),
+                savingsAccount.getBalance());
     }
 
     /**
