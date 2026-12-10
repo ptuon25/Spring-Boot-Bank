@@ -9,6 +9,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -86,7 +87,10 @@ public class SecurityConfig {
                             .hasAnyAuthority("ROLE_CLIENT", "ROLE_MANAGER", "ROLE_ADMIN")
                             .requestMatchers("/companies/*/members/**")
                             .hasAnyAuthority("ROLE_CLIENT", "ROLE_MANAGER", "ROLE_ADMIN")
-                            .requestMatchers("/accounts/**", "/savings-yields/accounts/**").authenticated()                            .anyRequest().hasAnyAuthority("ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN");
+                            .requestMatchers("/accounts/**", "/savings-yields/accounts/**").authenticated()
+                            .requestMatchers(HttpMethod.POST, "/deposits")
+                            .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE")
+                            .anyRequest().hasAnyAuthority("ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN");
                 })
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
@@ -96,7 +100,7 @@ public class SecurityConfig {
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
 
         if (h2ConsoleEnabled) {
-            http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
+            http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable));
         }
         return http.build();
     }

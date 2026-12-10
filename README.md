@@ -100,12 +100,12 @@ The full access matrix is in [SECURITY.md](SECURITY.md).
 - [x] JWT authentication and role/ownership authorization
 - [x] Password change and reset flows
 - [x] Repository, service, controller and security tests
+- [x] Bank accounts: checking, savings, joint and business (DTOs, repositories, authorization, services)
 
 **In progress**
-- [ ] Bank accounts: checking, savings, joint and business (DTOs, repositories, authorization, services)
+- [ ] Deposits, withdrawals, transfers, Pix and scheduled transactions
 
 **Planned**
-- [ ] Deposits, withdrawals, transfers, Pix and scheduled transactions
 - [ ] Transaction reversal with manager/admin approval
 - [ ] Investments (CDB, Treasury, debentures, LCI/LCA; CDI/IPCA rates)
 - [ ] Audit trail and CSV reports

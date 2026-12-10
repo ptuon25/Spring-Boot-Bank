@@ -194,21 +194,6 @@ public class AccountAuthorization {
     }
 
     /**
-     * Determines whether the authenticated principal can operate a business account.
-     *
-     * @param accountId      the ID of the business account
-     * @param authentication the current authentication
-     * @return {@code true} for any employee, or for a client that is the company's
-     * principal partner or an active member with the ADMIN or OPERATOR role;
-     * {@code false} otherwise
-     */
-    public boolean canOperateBusinessAccount(Long accountId, Authentication authentication) {
-        return canAccessBusinessAccount(accountId, authentication,
-                canSearchAccount(authentication),
-                List.of(CompanyMemberRole.ADMIN, CompanyMemberRole.OPERATOR));
-    }
-
-    /**
      * Determines whether the authenticated principal can manage a business account.
      *
      * @param accountId      the ID of the business account
