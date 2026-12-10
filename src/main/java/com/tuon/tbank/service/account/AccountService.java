@@ -190,7 +190,6 @@ public class AccountService {
         return accountRepository.findByStatusAndDeletedTrue(status);
     }
 
-    // AUXILIARY
 
     /**
      * Validates the credit amount for an account, ensuring it is greater than zero.
@@ -200,7 +199,7 @@ public class AccountService {
      * @return the validated account
      * @throws InvalidTransferException if the credit amount is less than or equal to zero
      */
-    private Account validateCredit(Account account, BigDecimal credit) {
+    public Account validateCredit(Account account, BigDecimal credit) {
 
         if (credit.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidTransferException("Credit amount must be greater than zero.");
@@ -217,7 +216,7 @@ public class AccountService {
      * @throws InvalidTransferException if the debit amount is less than or equal to zero
      * @throws InsufficientBalanceException if the debit amount exceeds the account's balance
      */
-    private Account validateDebit(Account account, BigDecimal debit) {
+    public Account validateDebit(Account account, BigDecimal debit) {
         if (debit.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidTransferException("Debit amount must be greater than zero.");
         }
