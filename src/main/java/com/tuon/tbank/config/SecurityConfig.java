@@ -90,6 +90,8 @@ public class SecurityConfig {
                             .requestMatchers("/accounts/**", "/savings-yields/accounts/**").authenticated()
                             .requestMatchers(HttpMethod.POST, "/deposits")
                             .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE")
+                            .requestMatchers(HttpMethod.POST, "/withdrawals")
+                            .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE")
                             .anyRequest().hasAnyAuthority("ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN");
                 })
                 .exceptionHandling(exceptions -> exceptions
