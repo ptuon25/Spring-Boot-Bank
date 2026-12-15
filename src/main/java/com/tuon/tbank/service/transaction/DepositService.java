@@ -146,7 +146,7 @@ public class DepositService {
         if (accountId == null || accountId <= 0) {
             throw new BusinessException("Account ID must be a positive number.");
         }
-        return depositRepository.findByAmountAndDestinationAccountId(amount, accountId);
+        return depositRepository.findByAmountAndDestinationAccountId(amount.setScale(2, RoundingMode.HALF_UP), accountId);
     }
 
     /**
@@ -212,8 +212,13 @@ public class DepositService {
     @PreAuthorize("@transactionAuthorization.canOperateAccount(#destinationAccountId, authentication)")
     public Deposit registerDeposit(Long destinationAccountId, String destinationAccountNumber, BigDecimal amount) {
         try {
-            return transactionTemplate.execute(status ->
+            Deposit deposit = transactionTemplate.execute(status ->
                     executeDeposit(destinationAccountId, destinationAccountNumber, amount));
+            if (deposit.getAmount().compareTo(new BigDecimal("10000.00")) > 0) {
+                log.warn("Completed deposit exceeding the value of R$10000,00: {} for account ID: {}, transaction ID: {}",
+                        deposit.getAmount(), destinationAccountId, deposit.getId());
+            }
+            return deposit;
         } catch (RuntimeException e) {
             recordFailedDeposit(destinationAccountId, amount, failureReason(e));
             throw e;
@@ -244,6 +249,9 @@ public class DepositService {
         BigDecimal roundedAmount = amount.setScale(2, RoundingMode.HALF_EVEN);
         if (roundedAmount.signum() <= 0) {
             throw new BusinessException("Deposit amount must be greater than zero.");
+        }
+        if (roundedAmount.compareTo(new BigDecimal("10000.00")) > 0) {
+            log.warn("Attempted deposit exceeding the value of R$10000,00: {} for account ID: {}", roundedAmount, accountId);
         }
 
         Account account = accountService.getAccountById(accountId);
