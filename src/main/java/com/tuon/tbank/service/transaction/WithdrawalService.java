@@ -6,6 +6,7 @@ import com.tuon.tbank.enums.account.AccountStatus;
 import com.tuon.tbank.enums.transaction.TransactionStatus;
 import com.tuon.tbank.exception.serviceException.BusinessException;
 import com.tuon.tbank.exception.serviceException.DatabaseException;
+import com.tuon.tbank.exception.serviceException.InsufficientBalanceException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.transaction.WithdrawalRepository;
 import com.tuon.tbank.service.account.AccountService;
@@ -241,6 +242,9 @@ public class WithdrawalService {
         if (account.getStatus() != AccountStatus.ACTIVE) {
             throw new BusinessException("Destination account must be ACTIVE.");
         }
+        if (account.getBalance().compareTo(roundedAmount) < 0) {
+            throw new InsufficientBalanceException("Insufficient balance for withdrawal. Available balance: " + account.getBalance() + ", requested withdrawal amount: " + roundedAmount);
+        }
 
         Withdrawal withdrawal = new Withdrawal(null, roundedAmount, LocalDateTime.now(clock), TransactionStatus.PENDING, account);
         account.debit(roundedAmount);
@@ -269,7 +273,7 @@ public class WithdrawalService {
                 withdrawalRepository.saveAndFlush(failed);
             });
         } catch (ResourceNotFoundException e) {
-            // account does not exist, so there is nothing to link the record to
+            log.error("Could not find the account for the failed withdrawal: {}", accountId, e);
         } catch (RuntimeException e) {
             log.error("Could not record the failed withdrawal for account {}", accountId, e);
         }
@@ -286,7 +290,7 @@ public class WithdrawalService {
                 && e.getMessage() != null) {
             return e.getMessage();
         }
-        return "Unexpected error while processing the deposit.";
+        return "Unexpected error while processing the withdrawal.";
     }
 
 }
