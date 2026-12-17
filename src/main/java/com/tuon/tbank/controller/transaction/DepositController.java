@@ -47,7 +47,7 @@ public class DepositController {
      * @return a ResponseEntity containing a list of TransactionProfileResponse objects or no content if none found
      */
     @GetMapping
-    @PreAuthorize("accountAuthorization.canSearchAccount(authentication)")
+    @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
     public ResponseEntity<List<TransactionProfileResponse>> getAllDeposits() {
         List<TransactionProfileResponse> response = toProfiles(depositService.getAllDeposits());
         return response.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(response);
@@ -60,7 +60,7 @@ public class DepositController {
      * @return a ResponseEntity containing the TransactionProfileResponse object or not found if it doesn't exist
      */
     @GetMapping("/{depositId}")
-    @PreAuthorize("accountAuthorization.canSearchAccount(authentication)")
+    @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
     public ResponseEntity<TransactionProfileResponse> getDepositById(@PathVariable Long depositId) {
         Deposit deposit = depositService.getDepositById(depositId);
         return ResponseEntity.ok(mapToTransactionProfileResponse(deposit));
@@ -131,10 +131,10 @@ public class DepositController {
      * @param accountId the unique identifier of the destination account
      * @return a ResponseEntity containing a list of TransactionProfileResponse objects or no content if none found
      */
-    @GetMapping("/search/account/{accountId}/deposit-timestamp-range")
+    @GetMapping("/search/account/{accountId}/timestamp-range")
     @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
-    public ResponseEntity<List<TransactionProfileResponse>> getDepositsByTimestampRangeAndDestinationAccountId (@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDateTime startDate,
-                                                                                                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDateTime endDate,
+    public ResponseEntity<List<TransactionProfileResponse>> getDepositsByTimestampRangeAndDestinationAccountId (@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+                                                                                                                 @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
                                                                                                                 @PathVariable Long accountId) {
         List<TransactionProfileResponse> response = toProfiles(depositService.getDepositByTimestampBetweenAndDestinationAccountId(startDate, endDate, accountId));
         return response.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(response);
@@ -152,7 +152,7 @@ public class DepositController {
         Deposit deposit = depositService.registerDeposit(request.destinationAccountId(), request.destinationAccountNumber(), request.amount());
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(deposit.getId()).toUri();
-        return ResponseEntity.ok(new DepositProcessResponse(
+        return ResponseEntity.created(uri).body(new DepositProcessResponse(
                 deposit.getId(),
                 deposit.getDestinationAccount().getId(),
                 deposit.getDestinationAccount().getAccountNumber(),

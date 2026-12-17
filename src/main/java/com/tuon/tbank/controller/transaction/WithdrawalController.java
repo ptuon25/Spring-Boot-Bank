@@ -133,10 +133,10 @@ public class WithdrawalController {
      * @return a {@code ResponseEntity} containing a list of {@code TransactionProfileResponse} objects,
      *         or a no-content response if there are no withdrawals matching the criteria
      */
-    @GetMapping("/search/account/{accountId}/withdrawal-timestamp-range")
+    @GetMapping("/search/account/{accountId}/timestamp-range")
     @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
-    public ResponseEntity<List<TransactionProfileResponse>> getWithdrawalsByTimestampRangeAndDestinationAccountId (@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDateTime startDate,
-                                                                                                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDateTime endDate,
+    public ResponseEntity<List<TransactionProfileResponse>> getWithdrawalsByTimestampRangeAndSourceAccountId (@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+                                                                                                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
                                                                                                                 @PathVariable Long accountId) {
         List<TransactionProfileResponse> response = toProfiles(withdrawalService.getWithdrawalsByTimestampBetweenAndSourceAccountId(startDate, endDate, accountId));
         return response.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(response);
@@ -154,7 +154,7 @@ public class WithdrawalController {
         Withdrawal withdrawal = withdrawalService.registerWithdrawal(request.sourceAccountId(), request.sourceAccountNumber(), request.amount());
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(withdrawal.getId()).toUri();
-        return ResponseEntity.ok(new WithdrawalProcessResponse(
+        return ResponseEntity.created(uri).body(new WithdrawalProcessResponse(
                 withdrawal.getId(),
                 withdrawal.getSourceAccount().getId(),
                 withdrawal.getSourceAccount().getAccountNumber(),
