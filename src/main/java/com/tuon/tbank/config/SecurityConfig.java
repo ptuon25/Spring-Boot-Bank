@@ -51,6 +51,10 @@ public class SecurityConfig {
      * Configures the stateless HTTP security filter chain, including request authorization
      * and JWT resource-server support.
      *
+     * <p>This configuration ensures that the application is secure and that only authorized users can access specific resources.</p>
+     * <p>This is a simple example of a security configuration in a Spring Boot application.</p>
+     * <p>Note: The actual security configuration may vary based on the application's requirements and should be reviewed for production use.</p>
+     *
      * @param http the HTTP security configuration
      * @param jwtAuthenticationConverter the converter used to derive authorities from JWTs
      * @return the configured security filter chain
@@ -91,6 +95,8 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.POST, "/deposits")
                             .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE")
                             .requestMatchers(HttpMethod.POST, "/withdrawals")
+                            .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE")
+                            .requestMatchers(HttpMethod.POST, "/transfers")
                             .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE")
                             .anyRequest().hasAnyAuthority("ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN");
                 })
