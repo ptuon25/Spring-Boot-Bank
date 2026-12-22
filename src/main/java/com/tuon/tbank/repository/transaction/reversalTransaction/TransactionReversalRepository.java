@@ -1,4 +1,4 @@
-package com.tuon.tbank.repository.transaction;
+package com.tuon.tbank.repository.transaction.reversalTransaction;
 
 import com.tuon.tbank.entity.transaction.reversalTransaction.TransactionReversal;
 import org.springframework.data.jpa.repository.JpaRepository;

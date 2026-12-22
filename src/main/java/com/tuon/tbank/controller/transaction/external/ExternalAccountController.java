@@ -1,7 +1,7 @@
-package com.tuon.tbank.controller.transaction;
+package com.tuon.tbank.controller.transaction.external;
 
 import com.tuon.tbank.entity.transaction.external.ExternalAccount;
-import com.tuon.tbank.service.transaction.ExternalAccountService;
+import com.tuon.tbank.service.transaction.external.ExternalAccountService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

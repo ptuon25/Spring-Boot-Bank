@@ -1,4 +1,4 @@
-package com.tuon.tbank.repository.transaction;
+package com.tuon.tbank.repository.transaction.external;
 
 import com.tuon.tbank.entity.transaction.external.ExternalAccount;
 import org.springframework.data.jpa.repository.JpaRepository;

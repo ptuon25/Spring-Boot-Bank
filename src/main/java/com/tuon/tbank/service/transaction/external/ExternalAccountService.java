@@ -1,8 +1,8 @@
-package com.tuon.tbank.service.transaction;
+package com.tuon.tbank.service.transaction.external;
 
 import com.tuon.tbank.entity.transaction.external.ExternalAccount;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
-import com.tuon.tbank.repository.transaction.ExternalAccountRepository;
+import com.tuon.tbank.repository.transaction.external.ExternalAccountRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

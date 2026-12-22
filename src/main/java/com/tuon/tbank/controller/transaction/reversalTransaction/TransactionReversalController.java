@@ -1,7 +1,7 @@
-package com.tuon.tbank.controller.transaction;
+package com.tuon.tbank.controller.transaction.reversalTransaction;
 
 import com.tuon.tbank.entity.transaction.reversalTransaction.TransactionReversal;
-import com.tuon.tbank.service.transaction.TransactionReversalService;
+import com.tuon.tbank.service.transaction.reversalTransaction.TransactionReversalService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
