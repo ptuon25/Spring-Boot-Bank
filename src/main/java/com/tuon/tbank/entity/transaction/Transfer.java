@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Table(name = "transfers")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Transfer extends Transaction {
 
     /**

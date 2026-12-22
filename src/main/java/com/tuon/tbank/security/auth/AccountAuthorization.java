@@ -154,6 +154,22 @@ public class AccountAuthorization {
     }
 
     /**
+     * Determines whether the authenticated client can register a Pix key for
+     * themselves and the selected personal or joint account.
+     */
+    public boolean canManageClientPixKey(Long clientId, Long accountId, Authentication authentication) {
+        if (clientId == null || accountId == null || !isAuthenticated(authentication)) {
+            return false;
+        }
+        Long authenticatedClientId = getClientId(authentication);
+        return clientId.equals(authenticatedClientId)
+                && hasAuthority(authentication, "ROLE_CLIENT")
+                && (checkingAccountRepository.existsByIdAndOwnerIdAndOwnerDeletedFalse(accountId, clientId)
+                || savingsAccountRepository.existsByIdAndOwnerIdAndOwnerDeletedFalse(accountId, clientId)
+                || jointAccountRepository.existsByAccountIdAndOwnerId(accountId, clientId));
+    }
+
+    /**
      * Determines whether the authenticated principal can access the balance of an
      * account (checking, savings or joint).
      *
