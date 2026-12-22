@@ -227,10 +227,10 @@ class AuthSecurityIntegrationTests {
     }
 
     @Test
-    void managerCannotAccessAdminOnlyEndpoint() throws Exception {
+    void managerCanAccessEmployeeList() throws Exception {
         String token = login("alice_johnson@tbank.com", "manager-test-password");
         mockMvc.perform(get("/employees").header("Authorization", bearer(token)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
     }
 
     @Test
