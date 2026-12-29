@@ -177,23 +177,15 @@ public abstract class Transaction {
     }
 
     /**
-     * Marks the transaction as reversed with the specified reason.
+     * Marks the transaction as reversed.
      *
-     * @param reason the reason for the transaction reversal
-     * @throws IllegalArgumentException if the reason is null or blank
-     * @throws IllegalStateException    if the transaction is not in a COMPLETED state
+     * @throws IllegalStateException if the transaction is not in a COMPLETED state
      */
-    public void markAsReversed(String reason) {
-        if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("Reversal reason cannot be null or blank");
-        }
+    public void markAsReversed() {
         if (status != TransactionStatus.COMPLETED) {
             throw new IllegalStateException("Only a COMPLETED transaction can be reversed");
         }
         this.status = TransactionStatus.REVERSED;
-        this.failureReason = reason.length() > MAX_FAILURE_REASON_LENGTH
-                ? reason.substring(0, MAX_FAILURE_REASON_LENGTH)
-                : reason;
     }
 
     /**
