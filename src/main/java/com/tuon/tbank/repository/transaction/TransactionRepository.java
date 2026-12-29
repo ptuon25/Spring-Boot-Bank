@@ -2,8 +2,11 @@ package com.tuon.tbank.repository.transaction;
 
 import com.tuon.tbank.entity.transaction.Transaction;
 import com.tuon.tbank.enums.transaction.TransactionStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,6 +21,16 @@ import java.util.Optional;
  * saving, retrieving by ID, and deleting records.</p>
  */
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+
+    /**
+     * Loads and locks a transaction while a reversal request is created or reviewed.
+     *
+     * @param id the transaction ID
+     * @return the locked transaction, if present
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Transaction t where t.id = :id")
+    Optional<Transaction> findByIdForUpdate(@Param("id") Long id);
 
     /**
      * Retrieves a list of transactions that occurred between the specified start and end timestamps.
