@@ -68,4 +68,12 @@ public interface PixKeyRepository extends JpaRepository<PixKey, Long> {
      * @return a list of PixKey entities associated with the specified company owner ID
      */
     List<PixKey> findAllByCompanyOwnerId(Long companyOwnerId);
+
+    /**
+     * Finds all Pix keys associated with a given destination account ID.
+     *
+     * @param destinationAccountId the ID of the destination account
+     * @return a list of PixKey entities associated with the specified destination account ID
+     */
+    List<PixKey> findAllByDestinationAccountId(Long destinationAccountId);
 }
