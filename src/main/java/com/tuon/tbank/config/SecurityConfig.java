@@ -55,14 +55,14 @@ public class SecurityConfig {
      * <p>This is a simple example of a security configuration in a Spring Boot application.</p>
      * <p>Note: The actual security configuration may vary based on the application's requirements and should be reviewed for production use.</p>
      *
-     * @param http the HTTP security configuration
+     * @param http                       the HTTP security configuration
      * @param jwtAuthenticationConverter the converter used to derive authorities from JWTs
      * @return the configured security filter chain
      * @throws Exception if the security filter chain cannot be built
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                                  JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
+                                                   JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -74,16 +74,16 @@ public class SecurityConfig {
                     }
                     auth.requestMatchers(HttpMethod.POST, "/auth/login", "/clients").permitAll()
                             .requestMatchers(HttpMethod.GET, "/clients/deleted")
-                            .hasAnyAuthority("ROLE_MANAGER" ,"ROLE_ADMIN")
+                            .hasAnyAuthority("ROLE_MANAGER", "ROLE_ADMIN")
                             .requestMatchers(HttpMethod.GET, "/clients/search/**", "/clients")
                             .hasAnyAuthority("ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN")
                             .requestMatchers(HttpMethod.GET, "/clients/{id}")
-                            .hasAnyAuthority("ROLE_CLIENT", "ROLE_MANAGER",  "ROLE_ADMIN")
+                            .hasAnyAuthority("ROLE_CLIENT", "ROLE_MANAGER", "ROLE_ADMIN")
                             .requestMatchers(HttpMethod.PATCH, "/clients/{id}/password")
                             .hasAuthority("ROLE_CLIENT")
                             .requestMatchers(HttpMethod.GET, "/companies/{id}", "/accounts/business-accounts/{accountId}")
-                            .hasAnyAuthority("ROLE_CLIENT","ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN")
-                            .requestMatchers("/clients/**").hasAnyAuthority("ROLE_MANAGER","ROLE_ADMIN")
+                            .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN")
+                            .requestMatchers("/clients/**").hasAnyAuthority("ROLE_MANAGER", "ROLE_ADMIN")
                             .requestMatchers("/audits/**").hasAuthority("ROLE_ADMIN")
                             .requestMatchers(HttpMethod.POST, "/companies")
                             .hasAnyAuthority("ROLE_CLIENT", "ROLE_MANAGER", "ROLE_ADMIN")
@@ -100,6 +100,12 @@ public class SecurityConfig {
                             .hasAnyAuthority("ROLE_CLIENT", "ROLE_ASSOCIATE")
                             .requestMatchers(HttpMethod.POST, "/transactions/transfers/pix-transfers")
                             .hasAnyAuthority("ROLE_CLIENT")
+                            .requestMatchers(HttpMethod.GET, "/transactions/transaction-reversals/**")
+                            .hasAnyAuthority("ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/transactions/transaction-reversals/*/approve", "/transactions/transaction-reversals/*/reject")
+                            .hasAnyAuthority("ROLE_MANAGER", "ROLE_ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/transactions/transaction-reversals")
+                            .hasAnyAuthority("ROLE_CLIENT", "ROLE_MANAGER", "ROLE_ADMIN")
                             .requestMatchers("/transactions/**").authenticated()
                             .anyRequest().hasAnyAuthority("ROLE_ASSOCIATE", "ROLE_MANAGER", "ROLE_ADMIN");
                 })

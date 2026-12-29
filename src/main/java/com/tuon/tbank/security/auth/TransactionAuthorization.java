@@ -15,6 +15,12 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Provides authorization checks for various transaction-related operations.
+ *
+ * <p>This class contains methods to determine whether the authenticated principal has the
+ * necessary permissions to operate different types of accounts and approve reversal transactions.</p>
+ */
 @Component("transactionAuthorization")
 public class TransactionAuthorization {
 
@@ -32,6 +38,22 @@ public class TransactionAuthorization {
     private final BusinessAccountRepository businessAccountRepository;
     private final CompanyAuthorization companyAuthorization;
 
+    /**
+     * Constructs a new {@code TransactionAuthorization} instance with the specified dependencies.
+     *
+     * @param accountAuthorization          the account authorization component
+     * @param depositRepository             the deposit repository
+     * @param withdrawalRepository          the withdrawal repository
+     * @param transferRepository            the transfer repository
+     * @param paymentRepository             the payment repository
+     * @param pixTransferRepository         the PIX transfer repository
+     * @param internationalTransferRepository the international transfer repository
+     * @param checkingAccountRepository     the checking account repository
+     * @param savingsAccountRepository      the savings account repository
+     * @param jointAccountRepository        the joint account repository
+     * @param businessAccountRepository     the business account repository
+     * @param companyAuthorization          the company authorization component
+     */
     public TransactionAuthorization(AccountAuthorization accountAuthorization,
                                     DepositRepository depositRepository,
                                     WithdrawalRepository withdrawalRepository,
@@ -97,7 +119,7 @@ public class TransactionAuthorization {
      * @param authentication the current authentication
      * @return {@code true} if the principal can operate the account; {@code false} otherwise
      */
-    public boolean canOperateCheckingAccount (Long accountId, Authentication authentication) {
+    public boolean canOperateCheckingAccount(Long accountId, Authentication authentication) {
         if (accountId == null || !isAuthenticated(authentication)) {
             return false;
         }
@@ -121,7 +143,7 @@ public class TransactionAuthorization {
      * @param authentication the current authentication
      * @return {@code true} if the principal can operate the account; {@code false} otherwise
      */
-    public boolean canOperateJointAccount (Long accountId, Authentication authentication) {
+    public boolean canOperateJointAccount(Long accountId, Authentication authentication) {
         if (accountId == null || !isAuthenticated(authentication)) {
             return false;
         }
@@ -145,7 +167,7 @@ public class TransactionAuthorization {
      * @param authentication the current authentication
      * @return {@code true} if the principal can operate the account; {@code false} otherwise
      */
-    public boolean canOperateSavingsAccount (Long accountId, Authentication authentication) {
+    public boolean canOperateSavingsAccount(Long accountId, Authentication authentication) {
         if (accountId == null || !isAuthenticated(authentication)) {
             return false;
         }
@@ -158,11 +180,61 @@ public class TransactionAuthorization {
                 && savingsAccountRepository.existsByIdAndOwnerIdAndOwnerDeletedFalse(accountId, clientId);
     }
 
+    /**
+     * Determines whether the authenticated principal can operate any type of account.
+     *
+     * @param accountId      the ID of the account
+     * @param authentication the current authentication
+     * @return {@code true} if the principal can operate the account; {@code false} otherwise
+     */
     public boolean canOperateAccount(Long accountId, Authentication authentication) {
         return canOperateCheckingAccount(accountId, authentication)
                 || canOperateSavingsAccount(accountId, authentication)
                 || canOperateJointAccount(accountId, authentication)
                 || canOperateBusinessAccount(accountId, authentication);
+    }
+
+    /**
+     * Determines whether the authenticated principal can request reversal transactions.
+     *
+     * @param transactionId  the ID of the transaction
+     * @param accountId      the ID of the account
+     * @param authentication the current authentication
+     * @return {@code true} if the principal can request a reversal transaction; {@code false} otherwise
+     */
+    public boolean canRequestReversalTransactions (Long transactionId, Long accountId, Authentication authentication) {
+        if (transactionId == null || accountId == null || !isAuthenticated(authentication)) {
+            return false;
+        }
+        if (isEmployee(authentication)) {
+            return hasAnyAuthority(authentication,  "ROLE_MANAGER", "ROLE_ADMIN");
+        }
+        Long clientId = getClientId(authentication);
+        return clientId != null
+                && hasAuthority(authentication, "ROLE_CLIENT")
+                && canOperateAccount(accountId, authentication);
+    }
+
+    /**
+     * Determines whether the authenticated principal can approve reversal transactions.
+     *
+     * <p>Only MANAGER and ADMIN employees may approve reversal transactions.</p>
+     *
+     * @param transactionId  the ID of the transaction
+     * @param authentication the current authentication
+     * @return {@code true} if the principal can approve the transaction; {@code false} otherwise
+     */
+    public boolean canApproveReversalTransactions(Long transactionId, Authentication authentication) {
+        if (transactionId == null || !isAuthenticated(authentication)) {
+            return false;
+        }
+        if (hasAuthority(authentication, "ROLE_ASSOCIATE") || hasAuthority(authentication, "ROLE_CLIENT")) {
+            return false;
+        }
+        Long employeeId = getUserId((JwtAuthenticationToken) authentication);
+        return employeeId != null
+                && isEmployee(authentication)
+                && hasAnyAuthority(authentication, "ROLE_MANAGER", "ROLE_ADMIN");
     }
 
     // AUXILIARY
