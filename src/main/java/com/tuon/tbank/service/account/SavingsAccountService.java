@@ -10,6 +10,7 @@ import com.tuon.tbank.exception.serviceException.DatabaseException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.account.SavingsAccountRepository;
 import com.tuon.tbank.repository.person.ClientRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -216,6 +217,7 @@ public class SavingsAccountService {
      * @throws BusinessException         if the account is already blocked or suspended, or if the ID/account number is invalid
      * @throws ResourceNotFoundException if no non-deleted savings account is found with the given ID and account number
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public SavingsAccount blockSavingsAccount(Long accountId, String accountNumber) {
         SavingsAccount savingsAccount = checkSavingsAccountByIdAndAccountNumber(accountId, accountNumber);
@@ -242,6 +244,7 @@ public class SavingsAccountService {
      * @throws BusinessException         if the account is already suspended or blocked, or if the ID/account number is invalid
      * @throws ResourceNotFoundException if no non-deleted savings account is found with the given ID and account number
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public SavingsAccount suspendSavingsAccount(Long accountId, String accountNumber) {
         SavingsAccount savingsAccount = checkSavingsAccountByIdAndAccountNumber(accountId, accountNumber);
@@ -268,6 +271,7 @@ public class SavingsAccountService {
      * @throws BusinessException         if the account is already active, or if the ID/account number is invalid
      * @throws ResourceNotFoundException if no non-deleted savings account is found with the given ID and account number
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public SavingsAccount reactivateSavingsAccount(Long accountId, String accountNumber) {
         SavingsAccount savingsAccount = checkSavingsAccountByIdAndAccountNumber(accountId, accountNumber);
@@ -291,6 +295,7 @@ public class SavingsAccountService {
      * @throws BusinessException         if the account ID or new owner ID is null or invalid, or if the new owner is already the current owner
      * @throws ResourceNotFoundException if no non-deleted savings account is found with the given ID, or if no active client is found with the new owner ID
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canAdministerAccount(authentication)")
     public SavingsAccount updateSavingsAccountOwner(Long accountId, Long newOwnerId) {
         if (accountId == null || accountId <= 0) {
@@ -324,6 +329,7 @@ public class SavingsAccountService {
      * @throws BusinessException         if the account ID is null or invalid, or if the account balance is not zero
      * @throws ResourceNotFoundException if no non-deleted savings account is found with the given ID
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public void deleteSavingsAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {
@@ -352,6 +358,7 @@ public class SavingsAccountService {
      * @throws BusinessException         if the account ID is null or invalid
      * @throws ResourceNotFoundException if no deleted savings account is found with the given ID
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public SavingsAccount restoreSavingsAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {

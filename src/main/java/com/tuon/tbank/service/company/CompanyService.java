@@ -8,6 +8,8 @@ import com.tuon.tbank.exception.serviceException.DatabaseException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.company.CompanyRepository;
 import com.tuon.tbank.repository.person.PersonRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -55,6 +57,7 @@ public class CompanyService {
      * @throws BusinessException         if the ID is null or less than or equal to 0
      * @throws ResourceNotFoundException if no company is found with the specified ID
      */
+    @Cacheable(cacheNames = "companies", key = "#id")
     public Company getCompanyById(Long id) {
         if (id == null || id <= 0) {
             throw new BusinessException("Company ID must be greater than 0");
@@ -122,6 +125,7 @@ public class CompanyService {
      * @throws BusinessException         if the partner ID is null or less than or equal to 0
      * @throws ResourceNotFoundException if no companies are found with the specified partner ID
      */
+    @Cacheable(cacheNames = "companies", key = "#partnerId")
     public List<Company> getCompaniesByPartnerId(Long partnerId) {
         if (partnerId == null || partnerId <= 0) {
             throw new BusinessException("Partner ID must be greater than 0");
@@ -273,6 +277,7 @@ public class CompanyService {
      * @return the updated {@link Company}
      * @throws BusinessException if any validation fails
      */
+    @CacheEvict(cacheNames = "companies", key = "#id")
     @PreAuthorize("@employeeAuthorization.canAdministerCompany(authentication)")
     public Company replaceCompany(Long id, Company company) {
         if (company == null) {
@@ -295,6 +300,7 @@ public class CompanyService {
      * @param registrationNumber the company's registration number
      * @return the updated company
      */
+    @CacheEvict(cacheNames = "companies", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageCompany(authentication)")
     public Company updateCompany(Long id, String legalName, String tradeName, Long partnerId,
                                  String registrationNumber) {
@@ -316,6 +322,7 @@ public class CompanyService {
         }
     }
 
+    @CacheEvict(cacheNames = "companies", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageCompany(authentication)")
     public Company updateFoundationDate(Long id, LocalDate foundationDate) {
         Company entity = getCompanyById(id);
@@ -341,6 +348,7 @@ public class CompanyService {
      * @throws BusinessException if the company is already blocked or if any validation fails
      */
     @PreAuthorize("@employeeAuthorization.canManageCompany(authentication)")
+    @CacheEvict(cacheNames = "companies", key = "#id")
     public Company blockCompany(Long id) {
         Company company = getCompanyById(id);
         if (company.getStatus() == CompanyStatus.BLOCKED) {
@@ -362,6 +370,7 @@ public class CompanyService {
      * @throws BusinessException if the company is already inactive, blocked, or if any validation fails
      */
     @PreAuthorize("@employeeAuthorization.canManageCompany(authentication)")
+    @CacheEvict(cacheNames = "companies", key = "#id")
     public Company deactivateCompany(Long id) {
         Company company = getCompanyById(id);
         if (company.getStatus() == CompanyStatus.INACTIVE) {
@@ -386,6 +395,7 @@ public class CompanyService {
      * @throws BusinessException if the company is already active or if any validation fails
      */
     @PreAuthorize("@employeeAuthorization.canManageCompany(authentication)")
+    @CacheEvict(cacheNames = "companies", key = "#id")
     public Company reactivateCompany(Long id) {
         Company company = getCompanyById(id);
         if (company.getStatus() == CompanyStatus.ACTIVE) {
@@ -403,10 +413,10 @@ public class CompanyService {
      * Deletes a company by marking it as deleted in the repository.
      *
      * @param id the ID of the company to delete
-     * @return the deleted {@link Company}
      * @throws BusinessException if any validation fails
      */
     @PreAuthorize("@employeeAuthorization.canManageCompany(authentication)")
+    @CacheEvict(cacheNames = "companies", key = "#id")
     public void deleteCompany(Long id) {
         Company company = getCompanyById(id);
         try {

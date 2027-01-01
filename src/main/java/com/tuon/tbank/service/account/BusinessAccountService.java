@@ -14,6 +14,7 @@ import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.account.BusinessAccountRepository;
 import com.tuon.tbank.repository.company.CompanyMembershipRepository;
 import com.tuon.tbank.repository.company.CompanyRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -236,6 +237,7 @@ public class BusinessAccountService {
      * @throws ResourceNotFoundException if no business account is found with the given account number
      * @throws DatabaseException         if there is a database constraint violation during blocking
      */
+    @CacheEvict(value = "accounts", key = "#id")
     @PreAuthorize("@accountAuthorization.canManageBusinessAccountByNumber(#accountNumber, authentication)")
     public BusinessAccount blockBusinessAccount(Long id, String accountNumber) {
         if(id == null || id <= 0) {
@@ -272,6 +274,7 @@ public class BusinessAccountService {
      * @throws ResourceNotFoundException if no business account is found with the given account number
      * @throws DatabaseException         if there is a database constraint violation during suspension
      */
+    @CacheEvict(value = "accounts", key = "#id")
     @PreAuthorize("@accountAuthorization.canManageBusinessAccountByNumber(#accountNumber, authentication)")
     public BusinessAccount suspendBusinessAccount(Long id, String accountNumber) {
         if (id == null || id <= 0) {
@@ -308,6 +311,7 @@ public class BusinessAccountService {
      * @throws ResourceNotFoundException if no business account is found with the given account number
      * @throws DatabaseException         if there is a database constraint violation during reactivation
      */
+    @CacheEvict(value = "accounts", key = "#id")
     @PreAuthorize("@accountAuthorization.canManageBusinessAccountByNumber(#accountNumber, authentication)")
     public BusinessAccount reactivateBusinessAccount(Long id, String accountNumber) {
         if(id == null || id <= 0) {
@@ -342,6 +346,7 @@ public class BusinessAccountService {
      * @throws ResourceNotFoundException if no business account is found with the given ID, or if no active company is found with the new owner ID
      * @throws DatabaseException         if there is a database constraint violation during the update
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canAdministerBusinessAccount(#accountId, authentication)")
     public BusinessAccount updateBusinessAccountOwner(Long accountId, Long newOwnerId) {
         if (accountId == null || accountId <= 0) {
@@ -375,6 +380,7 @@ public class BusinessAccountService {
      * @throws ResourceNotFoundException if no business account is found with the given ID
      * @throws DatabaseException         if there is a database constraint violation during deletion
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageBusinessAccount(#accountId, authentication)")
     public void deleteBusinessAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {
@@ -395,6 +401,7 @@ public class BusinessAccountService {
         }
     }
 
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageBusinessAccount(#accountId, authentication)")
     public BusinessAccount restoreBusinessAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {

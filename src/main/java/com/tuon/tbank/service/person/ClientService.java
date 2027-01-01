@@ -6,6 +6,8 @@ import com.tuon.tbank.exception.serviceException.BusinessException;
 import com.tuon.tbank.exception.serviceException.DatabaseException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.person.ClientRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -55,6 +57,7 @@ public class ClientService {
      * @param id the unique identifier of the client
      * @return the client associated with the specified identifier
      */
+    @Cacheable (cacheNames = "clients", key = "#id")
     public Client getClientById(Long id) {
         if (id == null || id <= 0) {
             throw new BusinessException("Client ID must be greater than 0");
@@ -207,6 +210,7 @@ public class ClientService {
      * @return the updated client
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "clients", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageClients(authentication)")
     public Client updateClient(Long id, Client client) {
         if (client == null) {
@@ -232,6 +236,7 @@ public class ClientService {
      * @param newPassword     the new raw password
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "clients", key = "#id")
     @PreAuthorize("@clientAuthorization.isOwner(#id, authentication)")
     public void changeOwnPassword(Long id, String currentPassword, String newPassword) {
         Client entity = getClientById(id);
@@ -259,6 +264,7 @@ public class ClientService {
      * @param newPassword the new raw password
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "clients", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageClients(authentication)")
     public void resetClientPassword(Long id, String newPassword) {
         Client entity = getClientById(id);
@@ -278,6 +284,7 @@ public class ClientService {
      * @return the updated client
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "clients", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageClients(authentication)")
     public Client blockClient(Long id) {
         Client entity = getClientById(id);
@@ -301,6 +308,7 @@ public class ClientService {
      * @return the updated client
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "clients", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageClients(authentication)")
     public Client deactivateClient(Long id) {
         Client entity = getClientById(id);
@@ -325,6 +333,7 @@ public class ClientService {
      * @return the reactivated client
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "clients", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageClients(authentication)")
     public Client reactivateClient(Long id) {
         Client entity = getClientById(id);
@@ -346,6 +355,7 @@ public class ClientService {
      * @param id the unique identifier of the client to delete
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "clients", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageClients(authentication)")
     public void deleteClient(Long id) {
         Client client = getClientById(id);

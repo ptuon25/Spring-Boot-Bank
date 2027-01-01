@@ -5,6 +5,7 @@ import com.tuon.tbank.enums.transaction.TransactionStatus;
 import com.tuon.tbank.exception.serviceException.BusinessException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.transaction.TransactionRepository;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +51,7 @@ public class TransactionService {
      * @throws BusinessException if the ID is null or not positive
      * @throws ResourceNotFoundException if no transaction is found with the specified ID
      */
+    @Cacheable(cacheNames = "transactions", key = "#id")
     @PreAuthorize("@accountAuthorization.canSearchAccount(authentication)")
     public Transaction getTransactionById(Long id) {
         if (id == null || id <= 0) {

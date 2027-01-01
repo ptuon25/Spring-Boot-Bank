@@ -7,6 +7,8 @@ import com.tuon.tbank.exception.serviceException.BusinessException;
 import com.tuon.tbank.exception.serviceException.DatabaseException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.person.EmployeeRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -78,6 +80,7 @@ public class EmployeeService {
      * @throws ResourceNotFoundException if the employee is not found
      * @throws BusinessException         if the employee is not found or if the ID is invalid
      */
+    @Cacheable(cacheNames = "employees", key = "#id")
     public Employee getEmployeeById(Long id) {
         if (id == null || id <= 0) {
             throw new BusinessException("Invalid employee ID");
@@ -95,6 +98,7 @@ public class EmployeeService {
      * @return a list of employees with the specified name
      * @throws BusinessException if the name is null or blank
      */
+    @Cacheable(cacheNames = "employees", key = "#name")
     public List<Employee> getEmployeeByName(String name) {
         if (name == null || name.isBlank()) {
             throw new BusinessException("Employee name cannot be null or blank");
@@ -327,6 +331,7 @@ public class EmployeeService {
      * @throws BusinessException if the employee data is invalid
      * @throws DatabaseException if there is a database error during the update operation
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public Employee updateEmployee(Long id, Employee employee) {
         if (employee == null) {
@@ -352,6 +357,7 @@ public class EmployeeService {
      * @return the updated employee with the new salary
      * @throws BusinessException if the salary is null or negative, or if there is a database error
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public Employee setEmployeeSalary(Long id, BigDecimal salary) {
         Employee employee = getEmployeeById(id);
@@ -382,6 +388,7 @@ public class EmployeeService {
      * @return the updated employee with the new role
      * @throws BusinessException if the role is null or if there is a database error
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public Employee setEmployeeRole(Long id, EmployeeRole role) {
         Employee employee = getEmployeeById(id);
@@ -409,6 +416,7 @@ public class EmployeeService {
      * @throws BusinessException if the employee is already on leave or is terminated
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public Employee putEmployeeOnLeave(Long id) {
         Employee employee = getEmployeeById(id);
@@ -436,6 +444,7 @@ public class EmployeeService {
      * @throws BusinessException if the employee is already terminated or is on leave
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public Employee terminateEmployee(Long id) {
         Employee employee = getEmployeeById(id);
@@ -463,6 +472,7 @@ public class EmployeeService {
      * @throws BusinessException if the employee is already active
      * @throws DatabaseException if a database constraint violation occurs
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public Employee reactivateEmployee(Long id) {
         Employee employee = getEmployeeById(id);
@@ -488,6 +498,7 @@ public class EmployeeService {
      * @param id the ID of the employee to delete
      * @throws BusinessException if there is a database error during the delete operation
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public void deleteEmployee(Long id) {
         Employee employee = getEmployeeById(id);
@@ -510,6 +521,7 @@ public class EmployeeService {
      * @return the updated employee with the new password
      * @throws BusinessException if the current password is incorrect, if the new password is invalid, or if there is a database error
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.isOwner(#id, authentication)")
     public Employee changeOwnPassword(Long id, String currentPassword, String newPassword) {
         Employee entity = getEmployeeById(id);
@@ -538,6 +550,7 @@ public class EmployeeService {
      * @param newPassword the new password to set
      * @throws BusinessException if the new password is invalid or if there is a database error
      */
+    @CacheEvict(cacheNames = "employees", key = "#id")
     @PreAuthorize("@employeeAuthorization.canManageEmployees(authentication)")
     public void resetEmployeePassword(Long id, String newPassword) {
         Employee entity = getEmployeeById(id);

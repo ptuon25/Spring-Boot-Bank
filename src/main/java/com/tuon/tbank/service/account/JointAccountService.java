@@ -10,6 +10,7 @@ import com.tuon.tbank.exception.serviceException.DatabaseException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.account.JointAccountRepository;
 import com.tuon.tbank.repository.person.ClientRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.parameters.P;
@@ -222,6 +223,7 @@ public class JointAccountService {
      * @throws ResourceNotFoundException if the joint account is not found
      * @throws DatabaseException         if there is a database constraint violation during the update
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public JointAccount blockJointAccount(Long accountId, String accountNumber) {
         if (accountId == null || accountId <= 0) {
@@ -262,6 +264,7 @@ public class JointAccountService {
      * @throws ResourceNotFoundException if the joint account is not found
      * @throws DatabaseException         if there is a database constraint violation during the update
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public JointAccount suspendJointAccount(Long accountId, String accountNumber) {
         if (accountId == null || accountId <= 0) {
@@ -302,6 +305,7 @@ public class JointAccountService {
      * @throws ResourceNotFoundException if the joint account is not found
      * @throws DatabaseException         if there is a database constraint violation during the update
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public JointAccount reactivateJointAccount(Long accountId, String accountNumber) {
         if (accountId == null || accountId <= 0) {
@@ -339,6 +343,7 @@ public class JointAccountService {
      * @throws ResourceNotFoundException if the joint account is not found
      * @throws DatabaseException         if there is a database constraint violation during the update
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @Transactional
     @PreAuthorize("@accountAuthorization.canAdministerAccount(authentication)")
     public JointAccount updateJointAccountOwners(Long accountId, Collection<Long> newOwnersIds) {
@@ -382,6 +387,7 @@ public class JointAccountService {
      * @throws ResourceNotFoundException if the joint account is not found
      * @throws DatabaseException         if there is a database constraint violation during deletion
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public void deleteJointAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {
@@ -409,6 +415,7 @@ public class JointAccountService {
      * @throws ResourceNotFoundException if the deleted joint account is not found
      * @throws DatabaseException         if there is a database constraint violation during restoration
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public JointAccount restoreJointAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {

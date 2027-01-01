@@ -10,6 +10,7 @@ import com.tuon.tbank.exception.serviceException.DatabaseException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.account.CheckingAccountRepository;
 import com.tuon.tbank.repository.person.ClientRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -245,6 +246,7 @@ public class CheckingAccountService {
      * @throws ResourceNotFoundException if no checking account is found for the given IDs
      * @throws DatabaseException         if there is a database constraint violation during saving
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public CheckingAccount blockCheckingAccount(Long accountId, String accountNumber) {
         if (accountId == null || accountId <= 0) {
@@ -288,6 +290,7 @@ public class CheckingAccountService {
      * @throws ResourceNotFoundException if no checking account is found for the given IDs
      * @throws DatabaseException         if there is a database constraint violation during saving
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public CheckingAccount suspendCheckingAccount(Long accountId, String accountNumber) {
         if (accountId == null || accountId <= 0) {
@@ -331,6 +334,7 @@ public class CheckingAccountService {
      * @throws ResourceNotFoundException if no checking account is found for the given IDs
      * @throws DatabaseException         if there is a database constraint violation during saving
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public CheckingAccount reactivateCheckingAccount(Long accountId, String accountNumber) {
         if (accountId == null || accountId <= 0) {
@@ -371,6 +375,7 @@ public class CheckingAccountService {
      * @throws ResourceNotFoundException if no checking account or client is found for the given IDs
      * @throws DatabaseException         if there is a database constraint violation during saving
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canAdministerAccount(authentication)")
     public CheckingAccount updateCheckingAccountOwner(Long accountId, Long newOwnerId) {
         if (accountId == null || accountId <= 0) {
@@ -406,6 +411,7 @@ public class CheckingAccountService {
      * @throws ResourceNotFoundException if no checking account is found for the given ID
      * @throws DatabaseException         if there is a database constraint violation during saving
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public void deleteCheckingAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {
@@ -436,6 +442,7 @@ public class CheckingAccountService {
      * @throws ResourceNotFoundException if no deleted checking account is found for the given ID
      * @throws DatabaseException         if there is a database constraint violation during saving
      */
+    @CacheEvict(value = "accounts", key = "#accountId")
     @PreAuthorize("@accountAuthorization.canManageAccount(authentication)")
     public CheckingAccount restoreCheckingAccount(Long accountId) {
         if (accountId == null || accountId <= 0) {

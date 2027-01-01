@@ -7,6 +7,7 @@ import com.tuon.tbank.exception.serviceException.InsufficientBalanceException;
 import com.tuon.tbank.exception.serviceException.InvalidTransferException;
 import com.tuon.tbank.exception.serviceException.ResourceNotFoundException;
 import com.tuon.tbank.repository.account.AccountRepository;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -68,6 +69,7 @@ public class AccountService {
      * @throws BusinessException if the ID is null or invalid
      * @throws ResourceNotFoundException if no account is found with the given ID
      */
+    @Cacheable(cacheNames = "accounts", key = "#id")
     public Account getAccountById(Long id) {
         if(id == null || id <= 0) {
             throw new BusinessException("Account ID cannot be null.");
@@ -133,6 +135,7 @@ public class AccountService {
      * @throws BusinessException if the ID is null or invalid
      * @throws ResourceNotFoundException if no deleted account is found with the given ID
      */
+    @Cacheable(cacheNames = "accounts", key = "#id")
     public Account getByIdAndDeletedTrue(Long id) {
         if(id == null || id <= 0) {
             throw new BusinessException("Account ID cannot be null.");
